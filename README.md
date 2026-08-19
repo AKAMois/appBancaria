@@ -1,41 +1,43 @@
 # AppBancaria
 
-A full-stack banking demo application built with Laravel and Breeze. It simulates a simple online bank where clients manage their accounts and send money to each other via Bizum-style transfers, while an administrator manages clients, accounts, and account types.
+A Laravel web application that simulates a simple online bank. Clients can open accounts, view their balance and transaction history, and send Bizum-style money transfers to other accounts. Admins get a back-office panel to manage clients, accounts, account types, and transfers.
 
 ## Features
 
-- **Authentication** via [Laravel Breeze](https://laravel.com/docs/starter-kits#laravel-breeze) (register, login, email verification, password reset, profile management).
-- **Client dashboard**
-  - View personal bank accounts (`comptes`).
-  - Open a new account of a given type (Savings / Current / Investments).
-  - View account details and close (delete) an account.
-  - Send money to another account via Bizum, and view transfer history.
-- **Admin dashboard** (restricted to the seeded admin account)
-  - Manage clients (view, edit, delete).
-  - Manage all bank accounts (view, edit, delete).
-  - Manage account types.
-  - View and delete Bizum transfer records.
+### Client portal
+- Registration (creates a `User` + linked `Client` profile with DNI, birth date, and phone) and login via Laravel Breeze
+- Open bank accounts under one of three account types: Estalvi (Savings), Corrent (Checking), Inversions (Investments)
+- Each account gets a unique auto-generated Spanish IBAN
+- View account detail and full transaction history
+- Delete an account (only allowed once its balance is 0)
+- Send a Bizum transfer to another account by IBAN, with balance and ownership validation
+- Every transfer is wrapped in a database transaction, so a debit is never recorded without its matching credit
+
+### Admin panel
+- Protected by an `isAdmin` middleware, under the `/admin` prefix
+- Manage clients, accounts, and account types (view/edit/delete)
+- View and delete Bizum transfer records
 
 ## Tech Stack
 
 - [Laravel 12](https://laravel.com/) (PHP 8.2+)
-- [Laravel Breeze](https://laravel.com/docs/starter-kits#laravel-breeze) with Bootstrap UI
-- SQLite for local development
-- [Vite](https://vitejs.dev/) for front-end asset bundling
+- [Laravel Breeze](https://laravel.com/docs/starter-kits#breeze) for authentication scaffolding (Bootstrap UI variant)
+- MySQL
+- Tailwind CSS + Alpine.js, bundled with [Vite](https://vitejs.dev/)
 
 ## Data Model
 
 | Model | Description |
 |-------|--------------|
-| `User` | Application account used to log in (Breeze). |
-| `Client` | Personal profile linked to a `User` (DNI, date of birth, phone). |
-| `TipusCompte` | Account type: Estalvi (Savings), Corrent (Current), Inversions (Investments). |
-| `Compte` | A bank account owned by a `Client`, with an IBAN, alias, and balance. |
-| `RegistreBizum` | A money transfer record between two accounts (origin, destination, amount, date). |
+| `User` | Login credentials, shared by clients and the admin |
+| `Client` | Personal profile linked 1:1 to a `User` (DNI, birth date, phone) |
+| `TipusCompte` | Account type catalog (Estalvi, Corrent, Inversions) |
+| `Compte` | A bank account: IBAN, alias, balance, owning client, and account type |
+| `RegistreBizum` | A transfer record between a source and destination account |
 
 ## Local Setup
 
-Requirements: PHP 8.2+, Composer, Node.js.
+Requirements: PHP 8.2+, Composer, Node.js, MySQL.
 
 ```bash
 git clone <this-repo-url>
@@ -47,27 +49,22 @@ npm install
 cp .env.example .env
 php artisan key:generate
 
-# creates database/database.sqlite and runs migrations
-touch database/database.sqlite
-php artisan migrate
-
-# creates the account types and the admin user
-php artisan db:seed
+# create the "appbancaria" database in MySQL first, then:
+php artisan migrate --seed
 
 npm run build
 php artisan serve
 ```
 
+This seeds the three account types and an admin user:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@admin.cat` | `admin1234` |
+
+Sign up a regular account from `/register` to try the client side (account creation, transfers, transaction history).
+
 The app will be available at `http://localhost:8000`.
-
-### Demo credentials
-
-The seeder creates an administrator account for testing:
-
-- **Email:** `admin@admin.cat`
-- **Password:** `admin1234`
-
-Regular client accounts can be created through the registration form.
 
 ## License
 
