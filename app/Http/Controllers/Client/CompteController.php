@@ -116,8 +116,7 @@ class CompteController extends Controller
             $iban = 'ES' . random_int(10, 99)
                 . ' ' . random_int(1000, 9999)
                 . ' ' . random_int(1000, 9999)
-                . ' ' . random_int(10, 99) . random_int(1000000000, 9999999999);
-
+                . ' ' . random_int(10, 99) . random_int(10000, 99999) . random_int(10000, 99999);
         } while (Compte::where('iban', $iban)->exists());
 
         return $iban;
