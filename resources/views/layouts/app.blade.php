@@ -15,7 +15,7 @@
             --verd-clar: #40916c;
         }
         body { background-color: #f8f9fa; }
-        .navbar-app { background-color: var(--verd); }
+        .navbar-app { background-color: var(#fff); }
         .navbar-app .nav-link, .navbar-app .navbar-brand { color: #fff; }
         .navbar-app .nav-link:hover { color: #d8f3dc; }
         .navbar-app .nav-link.active { color: #d8f3dc; font-weight: bold; border-bottom: 2px solid #d8f3dc; }
