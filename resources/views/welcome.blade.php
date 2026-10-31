@@ -6,7 +6,7 @@
     <title>AppBancària</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background-color: #1b4332; min-height: 100vh; display: flex; align-items: center; }
+        body { background-color: #000000; min-height: 100vh; display: flex; align-items: center; }
         .card { border: none; border-radius: 8px; }
     </style>
 </head>
