@@ -1,1 +1,82 @@
 
+# Nombre que verás en la pestaña Actions de GitHub
+name: CI/CD (Laravel)
+
+# CUÁNDO se ejecuta: cada vez que haces push a la rama "alfa"
+on:
+  push:
+    branches:
+      - alfa
+
+# Permiso para que el bot pueda escribir (hacer push a main)
+permissions:
+  contents: write
+
+jobs:
+  test-and-merge:
+    # Máquina virtual de GitHub donde se ejecuta todo
+    runs-on: ubuntu-latest
+    # Variables para toda la ejecución: usa SQLite en vez de MySQL,
+    # porque en esa máquina no hay MySQL
+    env:
+      DB_CONNECTION: sqlite
+      DB_DATABASE: database/database.sqlite
+
+    steps:
+      # 1. Descarga tu código del repositorio a la máquina
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # trae todo el historial, necesario para fusionar ramas
+
+      # 2. Instala PHP 8.3 con las extensiones que necesita Laravel
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, bcmath, pdo_sqlite
+          coverage: none
+
+      # 3. Instala Node.js (hace falta para compilar los assets con Vite)
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # 4. Instala las dependencias PHP (la carpeta vendor)
+      - name: Install Composer dependencies
+        run: composer install --no-progress --prefer-dist --optimize-autoloader
+
+      # 5. Compila CSS y JS. Sin esto, las vistas con @vite dan error
+      - name: Build assets
+        run: npm install && npm run build
+
+      # 6. Prepara el entorno: crea el .env, la clave de la app y el archivo SQLite vacío
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+
+      # 7. EL TEST: si falla, el workflow se para y NO se fusiona nada
+      - name: Run tests
+        run: php artisan test
+
+      # 8. Identidad del bot para poder hacer commits y merges
+      #    (si success(): solo si los tests han pasado)
+      - name: Configurar git
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "ci-bot@example.com"
+
+      # 9. Fusiona alfa dentro de main y sube main a GitHub.
+      #    Wasmer vigila main y despliega solo.
+      - name: Merge alfa -> main i push
+        if: success()
+        run: |
+          git fetch origin main
+          git fetch origin alfa
+          git checkout main
+          git merge --no-ff origin/alfa -m "chore: auto-merge alfa into main (CI)"
+          git push origin main
