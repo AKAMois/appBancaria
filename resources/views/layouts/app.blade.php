@@ -11,7 +11,7 @@
     <style>
         /* Colors principals: verd fosc, negre i blanc */
         :root {
-            --verd: #1b4332;
+            --verd: #1d4ed8;
             --verd-clar: #40916c;
         }
         body { background-color: #f8f9fa; }
