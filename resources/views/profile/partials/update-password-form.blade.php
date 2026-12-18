@@ -38,8 +38,7 @@
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 
             @if (session('status') === 'password-updated')
-                <p x-data="{ show: true }" x-show="show" x-transition x-init="setTimeout(() => show = false, 2000)"
-                    class="text-muted p-0 m-0">{{ __('Saved.') }}</p>
+                <p class="text-muted p-0 m-0">{{ __('Saved.') }}</p>
             @endif
         </div>
     </form>
