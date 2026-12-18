@@ -1,46 +1,48 @@
 # AppBancaria
 
-A Laravel web application that simulates a simple online bank. Clients can open accounts, view their balance and transaction history, and send Bizum-style money transfers to other accounts. Admins get a back-office panel to manage clients, accounts, account types, and transfers.
+Aplicación web hecha con Laravel que simula un banco online sencillo. Los clientes pueden abrir cuentas, consultar su saldo y el historial de movimientos, y enviar transferencias estilo Bizum a otras cuentas. Los administradores disponen de un panel de gestión para clientes, cuentas, tipos de cuenta y transferencias.
 
-## Features
+## Funcionalidades
 
-### Client portal
-- Registration (creates a `User` + linked `Client` profile with DNI, birth date, and phone) and login via Laravel Breeze
-- Open bank accounts under one of three account types: Estalvi (Savings), Corrent (Checking), Inversions (Investments)
-- Each account gets a unique auto-generated Spanish IBAN
-- View account detail and full transaction history
-- Delete an account (only allowed once its balance is 0)
-- Send a Bizum transfer to another account by IBAN, with balance and ownership validation
-- Every transfer is wrapped in a database transaction, so a debit is never recorded without its matching credit
+### Portal del cliente
 
-### Admin panel
-- Protected by an `isAdmin` middleware, under the `/admin` prefix
-- Manage clients, accounts, and account types (view/edit/delete)
-- View and delete Bizum transfer records
+- Registro (crea un `User` y un perfil `Client` vinculado con DNI, fecha de nacimiento y teléfono) e inicio de sesión con Laravel Breeze
+- Apertura de cuentas bancarias de uno de los tres tipos: Estalvi (Ahorro), Corrent (Corriente) e Inversions (Inversiones)
+- Cada cuenta recibe un IBAN español único generado automáticamente
+- Consulta del detalle de la cuenta y de todo su historial de movimientos
+- Eliminación de una cuenta (solo permitida cuando su saldo es 0)
+- Envío de un Bizum a otra cuenta mediante su IBAN, con validación de saldo y de titularidad
+- Cada transferencia se ejecuta dentro de una transacción de base de datos, de modo que nunca se registra un cargo sin su abono correspondiente
 
-## Tech Stack
+### Panel de administración
+
+- Protegido por el middleware `isAdmin`, bajo el prefijo `/admin`
+- Gestión de clientes, cuentas y tipos de cuenta (ver, editar y eliminar)
+- Consulta y eliminación de los registros de transferencias Bizum
+
+## Tecnologías
 
 - [Laravel 12](https://laravel.com/) (PHP 8.2+)
-- [Laravel Breeze](https://laravel.com/docs/starter-kits#breeze) for authentication scaffolding (Bootstrap UI variant)
+- [Laravel Breeze](https://laravel.com/docs/starter-kits#breeze) para la autenticación (variante con Bootstrap UI)
 - MySQL
-- Tailwind CSS + Alpine.js, bundled with [Vite](https://vitejs.dev/)
+- Bootstrap 5 (CDN) + [Vite](https://vitejs.dev/)
 
-## Data Model
+## Modelo de datos
 
-| Model | Description |
-|-------|--------------|
-| `User` | Login credentials, shared by clients and the admin |
-| `Client` | Personal profile linked 1:1 to a `User` (DNI, birth date, phone) |
-| `TipusCompte` | Account type catalog (Estalvi, Corrent, Inversions) |
-| `Compte` | A bank account: IBAN, alias, balance, owning client, and account type |
-| `RegistreBizum` | A transfer record between a source and destination account |
+| Modelo          | Descripción                                                                    |
+| --------------- | ------------------------------------------------------------------------------ |
+| `User`          | Credenciales de acceso, compartidas por los clientes y el administrador        |
+| `Client`        | Perfil personal vinculado 1:1 a un `User` (DNI, fecha de nacimiento, teléfono) |
+| `TipusCompte`   | Catálogo de tipos de cuenta (Estalvi, Corrent, Inversions)                     |
+| `Compte`        | Una cuenta bancaria: IBAN, alias, saldo, cliente titular y tipo de cuenta      |
+| `RegistreBizum` | Registro de una transferencia entre una cuenta de origen y una de destino      |
 
-## Local Setup
+## Instalación en local
 
-Requirements: PHP 8.2+, Composer, Node.js, MySQL.
+Requisitos: PHP 8.2+, Composer, Node.js, MySQL.
 
 ```bash
-git clone <this-repo-url>
+git clone <url-de-este-repositorio>
 cd appBancaria
 
 composer install
@@ -49,23 +51,23 @@ npm install
 cp .env.example .env
 php artisan key:generate
 
-# create the "appbancaria" database in MySQL first, then:
+# primero crea la base de datos "appbancaria" en MySQL y después:
 php artisan migrate --seed
 
 npm run build
 php artisan serve
 ```
 
-This seeds the three account types and an admin user:
+Esto crea los tres tipos de cuenta y un usuario administrador:
 
-| Role | Email | Password |
-|------|-------|----------|
+| Rol   | Email             | Contraseña  |
+| ----- | ----------------- | ----------- |
 | Admin | `admin@admin.cat` | `admin1234` |
 
-Sign up a regular account from `/register` to try the client side (account creation, transfers, transaction history).
+Para probar la parte de cliente (creación de cuentas, transferencias, historial de movimientos), regístrate con una cuenta normal desde `/register`.
 
-The app will be available at `http://localhost:8000`.
+La aplicación estará disponible en `http://localhost:8000`.
 
-## License
+## Licencia
 
-This project is open-sourced software. The underlying [Laravel framework](https://laravel.com) is licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Este proyecto es software de código abierto. El [framework Laravel](https://laravel.com) en el que se basa está licenciado bajo la [licencia MIT](https://opensource.org/licenses/MIT).
